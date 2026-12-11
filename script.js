@@ -759,7 +759,9 @@ function saveProposal() {
     
     currentProposal = proposal;
     localStorage.setItem('currentProposal', JSON.stringify(proposal));
-    
+    /* Sync Supabase: avisa que o rascunho mudou (sobe para o banco). */
+    try { if (window.__mvSyncLocalChange) window.__mvSyncLocalChange(); } catch (e) {}
+
     showNotification('Proposta salva com sucesso!', 'success');
 }
 
@@ -1425,3 +1427,209 @@ function loadColumnsConfig() {
         }
     } catch (e) { console.warn('Config de colunas corrompida, usando padrao:', e); }
 } 
+/* ==========================================================================
+   SINCRONIZAÇÃO SUPABASE — Proposta MA Viana (Central de Uso MK)
+   Tabela: mv_propostas (uma linha por número de proposta; id = propostaNum
+   ou 'sem-numero', com o rascunho inteiro em dados).
+   O aplicativo só guarda UM rascunho por vez: ao abrir num aparelho em
+   branco, o pull traz o rascunho mais recente do banco; o banco acumula
+   uma linha por número de proposta (histórico).
+   Regras (mesmo padrão corrigido do Controle de Experiência):
+   - aparelho em branco NUNCA apaga o banco (rascunho vazio só descarta o
+     mapa local; o próximo pull baixa o rascunho mais recente do banco);
+   - abrir mostra os dados do banco (vale a mais recente por updated_at);
+   - não há exclusão de proposta neste aplicativo (não há botão de
+     excluir), então nada grava em exp_exclusoes por aqui;
+   - sem internet, as mudanças esperam numa fila no aparelho e sobem
+     sozinhas quando voltar; a sincronização nunca quebra o aplicativo.
+   A configuração de colunas do relatório ('reportColumns') fica no aparelho.
+   Ativa depois de rodar supabase-ma-viana-filhos.sql no SQL Editor.
+   ========================================================================== */
+(function(){
+"use strict";
+try {
+  var APP = "proposta-ma-viana";
+  var SB_URL = "https://pxgseazqbdsiqinrosio.supabase.co";
+  var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB4Z3NlYXpxYmRzaXFpbnJvc2lvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MTMwNzksImV4cCI6MjExMjQ4OTA3OX0.D00byY4-gl_cq_DErYjOj2E335kQTkjDSz4e8VXgTPo";
+  var OUTBOX_KEY = "mv-sync-outbox-" + APP;
+  var META_KEY = "mv-sync-meta-" + APP;
+  var NET_TIMEOUT = 8000;
+  var PULL_LIMIT = 1000;
+  var cicloCompletoOK = false;
+  var syncRunning = false;
+  var emPull = false;
+
+  function lerRascunhoLocal(){
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem("currentProposal") || "null"); } catch(e){ d = null; }
+    if(!d || typeof d !== "object") return null;
+    var vazio = !d.propostaNum && !d.clienteEmpresa && !(d.equipmentItems && d.equipmentItems.length);
+    if(vazio) return null;
+    return { id:(d.propostaNum ? String(d.propostaNum) : "sem-numero"), dados:d };
+  }
+
+  var TABLES = [
+    { key:"propostas", table:"mv_propostas",
+      pullQuery:"select=*&order=updated_at.desc&limit=1", noPrune:true,
+      list:function(){ var d=lerRascunhoLocal(); return d?[d]:[]; },
+      find:function(k){ var d=lerRascunhoLocal(); return (d && String(d.id)===String(k))?d:null; },
+      toRow:function(d,u){ return { id:String(d.id), dados:d.dados||{}, updated_at:u }; },
+      fromRow:function(r){ var dd=r.dados; if(typeof dd==="string"){ try{ dd=JSON.parse(dd); }catch(e){ dd=null; } } if(!dd||typeof dd!=="object") return null; return { id:String(r.id), dados:dd }; },
+      apply:function(local){ try{ localStorage.setItem("currentProposal", JSON.stringify(local.dados)); }catch(e){} try{ currentProposal=local.dados; }catch(e){} if(document.getElementById("cliente-empresa")){ try{ loadSavedProposal(); }catch(e){} } },
+      remove:function(k){}
+    }
+  ];
+
+  function lsGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch(e){ return null; } }
+  function lsSet(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+  function hashStr(s){ var h=5381; for(var i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))|0; } return (h>>>0).toString(36); }
+  function rowHash(row){ var c={}; Object.keys(row).sort().forEach(function(k){ if(k!=="updated_at") c[k]=row[k]; }); return hashStr(JSON.stringify(c)); }
+  function nowIso(){ return new Date().toISOString(); }
+  function loadOutbox(){ var o=lsGet(OUTBOX_KEY); return Array.isArray(o)?o:[]; }
+  function saveOutbox(o){ lsSet(OUTBOX_KEY,o); }
+  function loadMeta(){ var m=lsGet(META_KEY); if(!m||typeof m!=="object") m={}; if(!m.map) m.map={}; return m; }
+  function saveMeta(m){ lsSet(META_KEY,m); }
+  function tableDef(table){ for(var i=0;i<TABLES.length;i++){ if(TABLES[i].table===table) return TABLES[i]; } return null; }
+
+  function enqueue(table,key,op,row){
+    var o=loadOutbox();
+    o=o.filter(function(x){ return !(x.t===table && x.k===key && x.op===op); });
+    var e={t:table,k:key,op:op}; if(row) e.row=row;
+    o.push(e); saveOutbox(o);
+  }
+  function removeFromOutbox(entry){
+    saveOutbox(loadOutbox().filter(function(x){ return !(x.t===entry.t && x.k===entry.k && x.op===entry.op); }));
+  }
+
+  function onLocalChange(){
+    try {
+      if(emPull) return;
+      var m=loadMeta(); var now=nowIso();
+      TABLES.forEach(function(def){
+        var list=def.list(); var seen={};
+        list.forEach(function(item){
+          var k=String(item.id); seen[k]=true;
+          var row=def.toRow(item,now); var h=rowHash(row);
+          var old=m.map[def.key] && m.map[def.key][k];
+          if(!old || old.h!==h){
+            enqueue(def.table,k,"upsert");
+            if(!m.map[def.key]) m.map[def.key]={};
+            m.map[def.key][k]={h:h,u:now};
+          }
+        });
+        var oldKeys=m.map[def.key]?Object.keys(m.map[def.key]):[];
+        var localVazio=Object.keys(seen).length===0;
+        oldKeys.forEach(function(k){
+          if(!seen[k]){
+            if(localVazio){ delete m.map[def.key][k]; return; }
+            enqueue(def.table,k,"delete");
+            delete m.map[def.key][k];
+          }
+        });
+      });
+      saveMeta(m); scheduleFlush();
+    } catch(e){}
+  }
+
+  function req(url,opts){
+    var c=null; try{ c=new AbortController(); }catch(e){}
+    var timer=null; if(c){ timer=setTimeout(function(){ try{ c.abort(); }catch(e){} },NET_TIMEOUT); }
+    var o=opts||{}; o.headers=o.headers||{};
+    o.headers.apikey=SB_KEY; o.headers.Authorization="Bearer "+SB_KEY;
+    if(c) o.signal=c.signal;
+    return fetch(url,o).then(function(r){ if(timer) clearTimeout(timer); return r; },function(err){ if(timer) clearTimeout(timer); throw err; });
+  }
+
+  function flushOutbox(){
+    if(typeof navigator!=="undefined" && navigator.onLine===false) return Promise.resolve(false);
+    var o=loadOutbox(); if(!o.length) return Promise.resolve(true);
+    var dedup={},order=[];
+    o.forEach(function(x){ var k=x.t+"|"+x.k; if(!dedup[k]) order.push(k); dedup[k]=x; });
+    var items=order.map(function(k){ return dedup[k]; });
+    var chain=Promise.resolve(true);
+    items.forEach(function(entry){
+      chain=chain.then(function(ok){
+        if(!ok) return false;
+        var def=tableDef(entry.t); if(!def) return true;
+        if(entry.op==="delete"){
+          return req(SB_URL+"/rest/v1/"+entry.t+"?id=eq."+encodeURIComponent(entry.k),{method:"DELETE",headers:{Prefer:"return=minimal"}}).then(function(r){ if(r.ok||r.status===404){ removeFromOutbox(entry); return true; } return false; },function(){ return false; });
+        }
+        var item=def.find(entry.k); if(!item){ removeFromOutbox(entry); return true; }
+        var m=loadMeta(); var u=(m.map[def.key]&&m.map[def.key][entry.k]&&m.map[def.key][entry.k].u)||nowIso();
+        var row2=def.toRow(item,u);
+        return req(SB_URL+"/rest/v1/"+entry.t+"?on_conflict=id",{method:"POST",headers:{"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(row2)}).then(function(r){ if(r.ok){ removeFromOutbox(entry); return true; } return false; },function(){ return false; });
+      });
+    });
+    return chain;
+  }
+
+  function pullAll(){
+    if(typeof navigator!=="undefined" && navigator.onLine===false) return Promise.resolve(false);
+    var chain=Promise.resolve(true); var todasOK=true;
+    TABLES.forEach(function(def){
+      chain=chain.then(function(){
+        var q=def.pullQuery||("select=*&limit="+PULL_LIMIT);
+        return req(SB_URL+"/rest/v1/"+def.table+"?"+q,{method:"GET"}).then(function(r){
+          if(!r.ok){ todasOK=false; return; }
+          return r.json().then(function(rows){
+            if(!Array.isArray(rows)){ todasOK=false; return; }
+            var m=loadMeta(); if(!m.map[def.key]) m.map[def.key]={};
+            emPull=true;
+            try {
+              rows.forEach(function(rrow){
+                var local=def.fromRow(rrow); if(!local) return;
+                var k=String(local.id);
+                var remoteU=rrow.updated_at||"";
+                var meta=m.map[def.key][k];
+                if(!meta || (remoteU && (!meta.u || remoteU>meta.u))){
+                  try{ def.apply(local); }catch(e){ return; }
+                  m.map[def.key][k]={h:rowHash(def.toRow(local,remoteU)),u:remoteU||(meta&&meta.u)||""};
+                }
+              });
+              if(cicloCompletoOK && !def.noPrune && rows.length<PULL_LIMIT){
+                var remoto={}; rows.forEach(function(rrow){ remoto[String(rrow.id)]=true; });
+                var mapa=m.map[def.key]||{}; var pendentes={};
+                loadOutbox().forEach(function(x){ pendentes[x.t+"|"+x.k]=true; });
+                def.list().slice().forEach(function(item){
+                  var k=String(item.id);
+                  if(mapa[k] && !remoto[k] && !pendentes[def.table+"|"+k]){ try{ def.remove(k); }catch(e){} delete m.map[def.key][k]; }
+                });
+              }
+            } finally { emPull=false; }
+            saveMeta(m);
+          },function(){ todasOK=false; });
+        },function(){ todasOK=false; });
+      });
+    });
+    return chain.then(function(){
+      var m=loadMeta(); m.lastPull=nowIso(); saveMeta(m);
+      return todasOK;
+    });
+  }
+
+  var flushTimer=null;
+  function scheduleFlush(){ if(flushTimer) return; flushTimer=setTimeout(function(){ flushTimer=null; cycle(false); },2000); }
+  function cycle(manual){
+    if(syncRunning) return;
+    if(typeof navigator!=="undefined" && navigator.onLine===false) return;
+    syncRunning=true;
+    flushOutbox().then(function(flushed){
+      if(!flushed){ syncRunning=false; return; }
+      return pullAll().then(function(pullOK){
+        syncRunning=false;
+        if(pullOK) cicloCompletoOK=true;
+        var m=loadMeta(); m.lastOk=nowIso(); saveMeta(m);
+      });
+    }).catch(function(){ syncRunning=false; });
+  }
+
+  window.__mvSyncLocalChange=onLocalChange;
+  if(typeof window!=="undefined"){
+    window.addEventListener("online",function(){ cycle(false); });
+    document.addEventListener("visibilitychange",function(){ if(!document.hidden) cycle(false); });
+  }
+  setInterval(function(){ cycle(false); },60000);
+  onLocalChange();
+  setTimeout(function(){ cycle(false); },2500);
+} catch(e){}
+})();

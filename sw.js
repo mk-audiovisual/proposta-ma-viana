@@ -1,11 +1,11 @@
-// Proposta de Locação - M A VIANA — Service Worker v3.0
+// Proposta de Locação - M A VIANA — Service Worker v3.1
 // Sistema desenvolvido por Claudinho Maceió
 // Caminhos RELATIVOS: no GitHub Pages (project site) caminhos de raiz (/sw.js,
 // /index.html) dao 404 e o cache.addAll() falha por completo se qualquer item
 // falhar — o SW nunca instalava. Tudo aqui e relativo a pasta do aplicativo.
-const CACHE_NAME = 'proposta-viana-v3.0';
-const STATIC_CACHE = 'static-v3.0';
-const DYNAMIC_CACHE = 'dynamic-v3.0';
+const CACHE_NAME = 'proposta-viana-v3.1';
+const STATIC_CACHE = 'static-v3.1';
+const DYNAMIC_CACHE = 'dynamic-v3.1';
 
 // Arquivos para cache estatico (relativos). O jsPDF listado e o MESMO que o
 // index.html carrega (cdnjs 2.5.1) — antes o SW cacheava o do unpkg, que o

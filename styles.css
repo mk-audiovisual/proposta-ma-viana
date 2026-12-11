@@ -1,0 +1,1778 @@
+/* Reset e configurações gerais */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    color-scheme: light dark;
+    --primary-color: #0B5FFF; /* branco sobre: 5,13:1 (antes #007AFF: 4,02:1) */
+    --link-color: #005FCC; /* azul de TEXTO no claro: 5,98:1 sobre branco */
+    --secondary-color: #5856D6;
+    --success-color: #1E7E34; /* branco sobre: 5,14:1 (antes #34C759: 2,22:1) */
+    --warning-color: #8A5200; /* branco sobre: 6,39:1 (antes #FF9500: 2,20:1) */
+    --danger-color: #C82333; /* branco sobre: 5,61:1 (antes #FF3B30: 3,55:1) */
+    --background-color: #F2F2F7;
+    --card-background: #FFFFFF;
+    --text-primary: #000000;
+    --text-secondary: #6E6E73; /* 5,07:1 sobre branco, 4,54:1 sobre #F2F2F7 (antes #8E8E93: 3,26/2,92) */
+    --border-color: #C7C7CC;
+    --shadow-color: rgba(0, 0, 0, 0.1);
+    --safe-area-inset-top: env(safe-area-inset-top);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom);
+    --safe-area-inset-left: env(safe-area-inset-left);
+    --safe-area-inset-right: env(safe-area-inset-right);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--background-color);
+    color: var(--text-primary);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding-top: var(--safe-area-inset-top);
+    padding-bottom: var(--safe-area-inset-bottom);
+    padding-left: var(--safe-area-inset-left);
+    padding-right: var(--safe-area-inset-right);
+}
+
+/* Container principal */
+.app-container {
+    width: 100vw;
+    min-height: 100vh;
+    max-width: 100vw;
+    margin: 0;
+    background: var(--background-color);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+/* Header otimizado para mobile */
+.app-header {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    color: white;
+    padding: 16px 20px;
+    text-align: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 10px var(--shadow-color);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.app-header h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.app-header p {
+    font-size: 12px;
+    opacity: 0.9;
+    margin: 0;
+}
+
+/* Botão de instalação PWA melhorado */
+.install-btn {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.install-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.05);
+}
+
+/* Navegação otimizada para mobile */
+.app-nav {
+    background: var(--card-background);
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    box-shadow: 0 2px 8px var(--shadow-color);
+    position: sticky;
+    top: 0;
+    z-index: 99;
+}
+
+.app-nav::-webkit-scrollbar {
+    display: none;
+}
+
+.nav-btn {
+    background: var(--background-color);
+    color: var(--text-secondary);
+    border: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: fit-content;
+    box-shadow: 0 1px 3px var(--shadow-color);
+}
+
+.nav-btn i {
+    font-size: 14px;
+}
+
+.nav-btn.active {
+    background: var(--primary-color);
+    color: white;
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 122, 255, 0.3);
+}
+
+.nav-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px var(--shadow-color);
+}
+
+.nav-btn.active:hover {
+    transform: scale(1.05);
+}
+
+/* Seções do app */
+.app-section {
+    display: none;
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.app-section.active {
+    display: block;
+    animation: fadeIn 0.3s ease;
+}
+
+/* Container do formulário */
+.form-container {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 16px var(--shadow-color);
+    margin-bottom: 20px;
+}
+
+.form-container h2 {
+    color: var(--text-primary);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+/* Grupos de formulário */
+.form-group {
+    background: var(--background-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border-color);
+}
+
+.form-group h3 {
+    color: var(--link-color);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Linhas do formulário */
+.form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+/* Campos do formulário */
+.form-field {
+    flex: 1;
+    min-width: 0;
+}
+
+.form-field.full-width {
+    width: 100%;
+}
+
+.form-field label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+    color-scheme: light;
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: 10px;
+    font-size: 16px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.1);
+    transform: translateY(-1px);
+}
+
+.form-field input[readonly] {
+    background: var(--background-color);
+    color: var(--text-secondary);
+    cursor: not-allowed;
+}
+
+/* Botões */
+.btn-add {
+    background: var(--success-color);
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    box-shadow: 0 4px 12px rgba(52, 199, 89, 0.3);
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(52, 199, 89, 0.4);
+}
+
+.form-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+    flex: 1;
+    min-width: 120px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 122, 255, 0.4);
+}
+
+.btn-secondary {
+    background: var(--background-color);
+    color: var(--text-primary);
+    border: 2px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px var(--shadow-color);
+    border-color: var(--primary-color);
+}
+
+/* Itens de equipamento */
+.equipment-item {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px var(--shadow-color);
+    border: 1px solid var(--border-color);
+    transition: all 0.3s ease;
+}
+
+.equipment-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--shadow-color);
+}
+
+.equipment-item h4 {
+    color: var(--text-primary);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.equipment-item .remove-btn {
+    background: var(--danger-color);
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.equipment-item .remove-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(255, 59, 48, 0.4);
+}
+
+.equipment-details {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--background-color);
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row .label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 4px;
+}
+
+.detail-row .value,
+.detail-row .value-input,
+.detail-row .value-textarea {
+    font-size: 14px;
+    color: var(--text-primary);
+    background: var(--background-color);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 8px 12px;
+    transition: all 0.3s ease;
+}
+
+.detail-row .value-input:focus,
+.detail-row .value-textarea:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.1);
+    outline: none;
+}
+
+.value-textarea {
+    min-height: 80px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.value-input {
+    font-family: inherit;
+}
+
+/* Estado vazio */
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state i {
+    font-size: 48px;
+    color: var(--border-color);
+    margin-bottom: 16px;
+}
+
+.empty-state p {
+    font-size: 18px;
+    margin-bottom: 8px;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.empty-state small {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* Modal de equipamentos */
+.equipment-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    padding: 16px;
+}
+
+.equipment-modal.show {
+    opacity: 1;
+}
+
+.modal-content {
+    background: var(--card-background);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow: hidden;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.equipment-modal.show .modal-content {
+    transform: scale(1);
+}
+
+.modal-header {
+    background: var(--primary-color);
+    color: white;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.modal-header h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+}
+
+.close-btn {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.1);
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    max-height: 60vh;
+}
+
+.modal-footer {
+    padding: 20px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border-color);
+    background: var(--background-color);
+}
+
+/* Categorias de equipamentos */
+.equipment-categories {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.equipment-category h4 {
+    color: var(--link-color);
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary-color);
+}
+
+.equipment-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.equipment-option {
+    background: var(--background-color);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.equipment-option:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--shadow-color);
+}
+
+.equipment-option input[type="checkbox"] {
+    display: none;
+}
+
+.equipment-option input[type="checkbox"]:checked + label {
+    background: var(--primary-color);
+    color: white;
+}
+
+.equipment-option input[type="checkbox"]:checked + label .equipment-info {
+    color: white;
+}
+
+.equipment-option label {
+    cursor: pointer;
+    display: block;
+    padding: 8px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.equipment-info {
+    color: var(--text-primary);
+}
+
+.equipment-info strong {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.equipment-info p {
+    font-size: 14px;
+    margin-bottom: 4px;
+    color: var(--text-secondary);
+}
+
+.equipment-info small {
+    font-size: 12px;
+    color: var(--link-color);
+    font-weight: 500;
+}
+
+/* Preview container */
+.preview-container {
+    background: var(--card-background);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 16px var(--shadow-color);
+    overflow: auto;
+}
+
+/* Documento da Proposta - Relatório PDF/A4 */
+.proposal-document {
+    background: white;
+    padding: 20px;
+    border-radius: 0;
+    box-shadow: none;
+    font-size: 10px;
+    line-height: 1.3;
+    color: #333;
+    font-family: 'Arial', sans-serif;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.proposal-document h1 {
+    color: #2c3e50;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #2471A3;
+    padding-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.proposal-document h3 {
+    color: #2c3e50;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 10px 0 5px 0;
+    border-left: 3px solid #2471A3;
+    padding-left: 8px;
+}
+
+.proposal-document .company-info, .proposal-document .payment-info, .proposal-document .acceptance-term {
+    background: white;
+    padding: 12px;
+    border-radius: 0;
+    margin: 10px 0;
+    border: 1px solid #ecf0f1;
+}
+
+.proposal-document .company-info > div {
+    margin-bottom: 12px;
+}
+
+.proposal-document .company-info > div:last-child {
+    margin-bottom: 0;
+}
+
+.proposal-document .company-info p, .proposal-document .payment-info p {
+    margin: 3px 0;
+    font-size: 9px;
+    color: #555;
+    line-height: 1.2;
+}
+
+.proposal-document .company-info strong, .proposal-document .payment-info strong {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.proposal-document .proposal-header {
+    background: #2471A3;
+    color: white;
+    padding: 10px 15px;
+    border-radius: 0;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: 600;
+}
+
+.proposal-document .proposal-header p {
+    margin: 2px 0;
+    font-size: 11px;
+}
+
+.proposal-document table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    background: white;
+    border-radius: 0;
+    overflow: hidden;
+    box-shadow: none;
+    border: 1px solid #ecf0f1;
+}
+
+.proposal-document th, .proposal-document td {
+    padding: 6px 4px;
+    text-align: left;
+    border-bottom: 1px solid #ecf0f1;
+    font-size: 9px;
+    vertical-align: top;
+    line-height: 1.2;
+}
+
+.proposal-document th {
+    background: #2471A3;
+    color: white;
+    font-weight: 600;
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.proposal-document tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.proposal-document tbody tr:nth-child(odd) {
+    background: white;
+}
+
+.proposal-document tbody tr:hover {
+    background: #e8f4fd;
+}
+
+.proposal-document .acceptance-term {
+    border-left: 4px solid #2471A3;
+    background: #f8f9fa;
+}
+
+.proposal-document .acceptance-term p {
+    margin: 5px 0;
+    font-size: 9px;
+    color: #555;
+    line-height: 1.3;
+}
+
+.proposal-document .signature-line {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #ecf0f1;
+    font-size: 9px;
+    color: #555;
+}
+
+.proposal-document .signature-line p {
+    margin: 0;
+    font-weight: 500;
+}
+
+.proposal-document .logo-topo {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.proposal-document .logo-topo img {
+    max-height: 60px;
+    max-width: 200px;
+    object-fit: contain;
+}
+
+.proposal-document .footer {
+    text-align: center;
+    color: #5A6C7D;
+    font-size: 8px;
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #ecf0f1;
+    font-style: italic;
+}
+
+/* Notificações */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--card-background);
+    color: var(--text-primary);
+    padding: 16px 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px var(--shadow-color);
+    z-index: 10000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    max-width: 300px;
+    border-left: 4px solid var(--primary-color);
+}
+
+.notification.show {
+    transform: translateX(0);
+}
+
+.notification.error {
+    border-left-color: var(--danger-color);
+}
+
+.notification.warning {
+    border-left-color: var(--warning-color);
+}
+
+/* Animações */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.app-section.active {
+    animation: fadeIn 0.3s ease;
+}
+
+/* Loading */
+.loading {
+    position: relative;
+    overflow: hidden;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: loading 1.5s infinite;
+}
+
+@keyframes loading {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 100%;
+    }
+}
+
+/* Responsividade para tablets */
+@media (min-width: 768px) {
+    .form-row {
+        flex-direction: row;
+        gap: 16px;
+    }
+    
+    .form-field {
+        flex: 1;
+    }
+    
+    .form-actions {
+        flex-direction: row;
+        justify-content: center;
+    }
+    
+    .btn-primary,
+    .btn-secondary {
+        flex: 0 1 auto;
+        min-width: 150px;
+    }
+    
+    .equipment-details {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+    
+    .detail-row {
+        margin-bottom: 0;
+    }
+}
+
+/* Responsividade para desktop */
+@media (min-width: 1024px) {
+    .app-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .form-container {
+        padding: 30px;
+    }
+    
+    .equipment-details {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+    
+    .modal-content {
+        max-width: 800px;
+    }
+    
+    .equipment-categories {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+}
+
+/* Otimizações para PWA */
+@media (display-mode: standalone) {
+    .app-header {
+        padding-top: calc(16px + var(--safe-area-inset-top));
+    }
+    
+    .app-nav {
+        padding-top: calc(12px + var(--safe-area-inset-top));
+    }
+}
+
+/* Suporte para dark mode */
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --background-color: #000000;
+        --card-background: #1C1C1E;
+        --text-primary: #FFFFFF;
+        --text-secondary: #A1A1AA; /* 6,64:1 sobre #1C1C1E */
+        --border-color: #38383A;
+        --shadow-color: rgba(0, 0, 0, 0.3);
+        --primary-color: #0B5FFF; /* botoes: branco sobre 5,13:1 */
+        --link-color: #6CB2FF; /* azul de TEXTO no escuro: 7,66:1 sobre #1C1C1E */
+        --success-color: #1E7E34;
+        --warning-color: #8A5200; /* branco sobre: 6,39:1 — igual ao claro */
+        --danger-color: #C82333;
+    }
+    /* campos com fundo/cor explicitos no escuro (evita force-dark do navegador) */
+    .form-field input,
+    .form-field select,
+    .form-field textarea,
+    .detail-row .value-input,
+    .detail-row .value-textarea {
+        color-scheme: dark;
+        background: #2C2C2E;
+        color: #FFFFFF;
+    }
+    .form-field input[readonly] {
+        background: #1C1C1E;
+        color: #A1A1AA;
+    }
+}
+
+/* Melhorias para touch */
+@media (hover: none) and (pointer: coarse) {
+    .nav-btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-add {
+        min-height: 44px;
+    }
+    
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+        min-height: 44px;
+        font-size: 16px; /* Evita zoom no iOS */
+    }
+    
+    .equipment-option {
+        min-height: 60px;
+    }
+}
+
+/* Otimizações para telas pequenas */
+@media (max-width: 480px) {
+    .app-header h1 {
+        font-size: 18px;
+    }
+    
+    .app-header p {
+        font-size: 11px;
+    }
+    
+    .form-container {
+        padding: 16px;
+        margin: 8px;
+        border-radius: 12px;
+    }
+    
+    .form-group {
+        padding: 12px;
+    }
+    
+    .equipment-item {
+        padding: 12px;
+    }
+    
+    .modal-content {
+        margin: 8px;
+        border-radius: 16px;
+    }
+    
+    .modal-header,
+    .modal-body,
+    .modal-footer {
+        padding: 16px;
+    }
+    
+    .notification {
+        right: 8px;
+        left: 8px;
+        max-width: none;
+    }
+}
+
+/* Melhorias para impressão */
+@media print {
+    /* Configuração para orientação portrait (em pé) */
+    @page {
+        size: A4 portrait;
+        margin: 15mm;
+    }
+    
+    /* Forçar orientação portrait em todos os elementos */
+    body, html {
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+    }
+    
+    .app-nav,
+    .form-actions,
+    .install-btn,
+    .notification {
+        display: none !important;
+    }
+    
+    .app-container {
+        background: white;
+    }
+    
+    .form-container,
+    .preview-container {
+        box-shadow: none;
+        border: none;
+    }
+    
+    /* Estilos específicos para PDF otimizado */
+    .proposal-document {
+        box-shadow: none !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        padding: 15px !important;
+        border-radius: 0 !important;
+        font-size: 9px !important;
+        line-height: 1.2 !important;
+    }
+    
+    .proposal-document h1 {
+        font-size: 18px !important;
+        margin-bottom: 12px !important;
+        padding-bottom: 6px !important;
+    }
+    
+    .proposal-document h3 {
+        font-size: 11px !important;
+        margin: 8px 0 6px 0 !important;
+    }
+    
+    .proposal-document p {
+        font-size: 9px !important;
+        margin: 2px 0 !important;
+        line-height: 1.2 !important;
+    }
+    
+    .proposal-document table {
+        margin: 10px 0 !important;
+        font-size: 8px !important;
+    }
+    
+    .proposal-document th, 
+    .proposal-document td {
+        padding: 4px 3px !important;
+        font-size: 8px !important;
+        line-height: 1.1 !important;
+    }
+    
+    .proposal-document .logo-topo img {
+        max-height: 50px !important;
+        max-width: 150px !important;
+    }
+    
+    .proposal-document .footer {
+        font-size: 7px !important;
+        margin-top: 10px !important;
+        padding-top: 8px !important;
+    }
+    
+    /* Otimizações para layout compacto */
+    .proposal-document > div {
+        margin-bottom: 10px !important;
+    }
+    
+    .proposal-document > div:last-child {
+        margin-bottom: 0 !important;
+    }
+    
+    /* Garantir que tudo caiba em uma página */
+    .proposal-document {
+        page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+    }
+    
+    /* Evitar quebras de página indesejadas */
+    .proposal-document table {
+        page-break-inside: avoid !important;
+    }
+    
+    .proposal-document tr {
+        page-break-inside: avoid !important;
+    }
+}
+
+/* Otimizações para telas de alta densidade */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .app-header,
+    .app-nav,
+    .form-container,
+    .equipment-item,
+    .modal-content {
+        border-width: 0.5px;
+    }
+}
+
+/* Melhorias para acessibilidade */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Suporte para orientação landscape em mobile */
+@media (orientation: landscape) and (max-height: 500px) {
+    .app-header {
+        padding: 8px 20px;
+    }
+    
+    .app-header h1 {
+        font-size: 16px;
+    }
+    
+    .app-nav {
+        padding: 8px 16px;
+    }
+    
+    .nav-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    
+    .form-container {
+        padding: 16px;
+    }
+    
+    .modal-content {
+        max-height: 95vh;
+    }
+    
+    .modal-body {
+        max-height: 50vh;
+    }
+}
+
+/* Botão de compartilhamento */
+.share-btn {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.share-btn:hover {
+    background: rgba(255,255,255,0.3);
+    transform: scale(1.05);
+}
+
+/* Notificação de atualização */
+.update-notification {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100%);
+    background: var(--warning-color);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(255, 149, 0, 0.3);
+    z-index: 10001;
+    transition: transform 0.3s ease;
+    max-width: 90vw;
+}
+
+.update-notification.show {
+    transform: translateX(-50%) translateY(0);
+}
+
+.update-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.update-btn {
+    background: white;
+    color: var(--warning-color);
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.update-btn:hover {
+    transform: scale(1.05);
+}
+
+.close-update-btn {
+    background: none;
+    color: white;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    opacity: 0.8;
+    transition: opacity 0.3s ease;
+}
+
+.close-update-btn:hover {
+    opacity: 1;
+}
+
+/* Estados do PWA */
+.pwa-installed .install-btn {
+    display: none;
+}
+
+.offline {
+    position: relative;
+}
+
+.offline::before {
+    content: 'Modo Offline';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: var(--warning-color);
+    color: white;
+    text-align: center;
+    padding: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 10002;
+}
+
+/* Melhorias para PWA instalado */
+@media (display-mode: standalone) {
+    .app-header {
+        padding-top: calc(16px + var(--safe-area-inset-top));
+    }
+    
+    .app-nav {
+        padding-top: calc(12px + var(--safe-area-inset-top));
+    }
+    
+    .install-btn {
+        display: none;
+    }
+    
+    /* Adicionar padding para safe area em iOS */
+    .app-container {
+        padding-top: var(--safe-area-inset-top);
+        padding-bottom: var(--safe-area-inset-bottom);
+    }
+}
+
+/* Animações de entrada para PWA */
+@keyframes slideInFromTop {
+    from {
+        transform: translateY(-100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.app-header,
+.app-nav {
+    animation: slideInFromTop 0.5s ease;
+}
+
+/* Melhorias para touch em PWA */
+@media (hover: none) and (pointer: coarse) {
+    .share-btn,
+    .install-btn {
+        min-width: 44px;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .update-btn {
+        min-height: 44px;
+        padding: 8px 16px;
+    }
+}
+
+/* Indicador de carregamento para PWA */
+.pwa-loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--background-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+}
+
+.pwa-loading::after {
+    content: '';
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--border-color);
+    border-top: 4px solid var(--primary-color);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ===== ESTILOS PARA O NOVO RELATÓRIO PDF ===== */
+
+/* Cabeçalho do relatório */
+.report-header {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    padding: 30px 40px;
+    border-bottom: 3px solid #007AFF;
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+.logo-section {
+    flex-shrink: 0;
+}
+
+.company-logo {
+    max-height: 80px;
+    max-width: 200px;
+    object-fit: contain;
+}
+
+.title-section {
+    flex: 1;
+}
+
+.title-section h1 {
+    color: #2c3e50;
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 15px 0;
+    text-align: left;
+    border: none;
+    padding: 0;
+}
+
+.proposal-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.proposal-meta span {
+    background: #007AFF;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Conteúdo do relatório */
+.report-content {
+    padding: 40px;
+}
+
+/* Seções de informação */
+.info-sections {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+}
+
+.info-section {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    border-left: 4px solid #007AFF;
+}
+
+.info-section h3 {
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-section h3 i {
+    color: #007AFF;
+    font-size: 14px;
+}
+
+.info-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-item label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 12px;
+    min-width: 80px;
+}
+
+.info-item span {
+    color: #2c3e50;
+    font-size: 12px;
+    text-align: right;
+    flex: 1;
+    margin-left: 15px;
+}
+
+/* Seção de equipamentos */
+.equipment-section {
+    margin-bottom: 40px;
+}
+
+.equipment-section h3 {
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.equipment-section h3 i {
+    color: #007AFF;
+    font-size: 14px;
+}
+
+.table-container {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0;
+    background: white;
+}
+
+.equipment-table th {
+    background: #007AFF;
+    color: white;
+    font-weight: 600;
+    font-size: 11px;
+    padding: 12px 8px;
+    text-align: left;
+    border: none;
+}
+
+.equipment-table td {
+    padding: 10px 8px;
+    text-align: left;
+    border-bottom: 1px solid #e9ecef;
+    font-size: 11px;
+    color: #2c3e50;
+}
+
+.equipment-table tbody tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+.equipment-table tbody tr:nth-child(odd) {
+    background: white;
+}
+
+.equipment-table tbody tr:hover {
+    background: rgba(0, 122, 255, 0.05);
+}
+
+/* Seção de pagamento */
+.payment-section {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 40px;
+    border-left: 4px solid #28a745;
+}
+
+.payment-section h3 {
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.payment-section h3 i {
+    color: #28a745;
+    font-size: 14px;
+}
+
+.payment-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.payment-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+}
+
+.payment-item label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 12px;
+}
+
+.payment-item span {
+    color: #2c3e50;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Seção de aceite */
+.acceptance-section {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 25px;
+    border-left: 4px solid #ffc107;
+}
+
+.acceptance-section h3 {
+    color: #2c3e50;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 20px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.acceptance-section h3 i {
+    color: #ffc107;
+    font-size: 14px;
+}
+
+.acceptance-text {
+    margin-bottom: 20px;
+}
+
+.acceptance-text p {
+    color: #2c3e50;
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+}
+
+.signature-area {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    padding-top: 20px;
+    border-top: 1px solid #e9ecef;
+}
+
+.signature-item {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.signature-item label {
+    font-weight: 600;
+    color: #495057;
+    font-size: 12px;
+}
+
+.signature-item span {
+    color: #2c3e50;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Rodapé do relatório */
+.report-footer {
+    background: #2c3e50;
+    color: white;
+    padding: 20px 40px;
+    text-align: center;
+    margin-top: 40px;
+}
+
+.footer-content p {
+    margin: 5px 0;
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+.footer-content p:first-child {
+    font-weight: 600;
+    font-size: 12px;
+}
+
+/* Responsividade para o relatório */
+@media (max-width: 768px) {
+    .info-sections {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .payment-details {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+    
+    .signature-area {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .report-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 20px;
+    }
+    
+    .proposal-meta {
+        justify-content: center;
+    }
+    
+    .report-content {
+        padding: 20px;
+    }
+    
+    .info-section,
+    .payment-section,
+    .acceptance-section {
+        padding: 20px;
+    }
+}
+
+/* Estilos específicos para PDF */
+.proposal-document.pdf-export {
+    background: white;
+    padding: 20px;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    margin: 20px 0;
+    /* Forçar orientação portrait e dimensões A4 */
+    width: 210mm;
+    height: 297mm;
+    max-width: 210mm;
+    max-height: 297mm;
+    transform: none;
+    transform-origin: top left;
+    /* Garantir que o conteúdo seja renderizado corretamente */
+    overflow: hidden;
+    position: relative;
+}
+
+.proposal-document.pdf-export .report-header {
+    margin-bottom: 15px;
+}
+
+.proposal-document.pdf-export .equipment-section {
+    margin-bottom: 15px;
+}
+
+.proposal-document.pdf-export .equipment-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.proposal-document.pdf-export .equipment-table th,
+.proposal-document.pdf-export .equipment-table td {
+    border: 1px solid #ddd;
+    padding: 6px 4px;
+    font-size: 9px;
+    line-height: 1.2;
+} 
